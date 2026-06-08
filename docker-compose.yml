@@ -1,0 +1,53 @@
+name: its_register
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: its_register
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - ./.docker/pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d its_register"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: its-register-backend
+    build:
+      context: ./backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/its_register
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234!}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@its-register.it}
+      APP_SEED_DEMO: ${APP_SEED_DEMO:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:4200,http://localhost:4200}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      STORAGE_FILES_DIR: /app/uploads/files
+      STORAGE_CREDENTIALS_DIR: /app/uploads/credentials
+    volumes:
+      - ./.docker/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: its-register-frontend
+    build:
+      context: ./frontend
+      args:
+        API_BASE_URL: ${API_BASE_URL:-http://localhost:8080}
+        WS_URL: ${WS_URL:-ws://localhost:8080/ws}
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    restart: unless-stopped

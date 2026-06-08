@@ -1,0 +1,22 @@
+# PostgreSQL per sviluppo locale (backend/frontend avviati dall'IDE).
+# Dati in backend/.docker/pg_data
+name: its_register_dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: its_register_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: its_register
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./.docker/pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d its_register"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped

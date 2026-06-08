@@ -1,0 +1,79 @@
+name: frontend
+description: "ITS Register - Registro elettronico per ITS Academy."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.0
+  riverpod_annotation: ^2.3.0
+
+  # Routing dichiarativo con guard autenticazione/ruolo
+  go_router: ^14.0.0
+
+  # shadcn/ui component library (mariuti)
+  shadcn_ui: ^0.53.6
+
+  # Material 3 ThemeData from custom FlexSchemeColor
+  flex_color_scheme: ^8.3.1
+
+  # HTTP client con interceptor JWT (QueuedInterceptor)
+  dio: ^5.4.0
+
+  # WebSocket STOMP per chat in tempo reale e notifiche push
+  stomp_dart_client: ^2.0.0
+
+  # Storage cifrato per token JWT
+  flutter_secure_storage: ^9.0.0
+
+  # DTO immutabili auto-generati
+  freezed_annotation: ^2.4.0
+  json_annotation: ^4.9.0
+
+  # Selezione file per upload materiali e import massivo CSV/XLSX
+  file_picker: ^8.0.0
+
+  # Path filesystem locale per download credenziali e file export
+  path_provider: ^2.1.0
+
+  # Apertura file con applicazione di sistema dopo il download
+  open_filex: ^4.4.0
+
+  # Widget calendario mensile per pianificazione lezioni
+  table_calendar: ^3.1.0
+
+  # Formattazione date, orari e numeri (localizzazione italiana)
+  intl: ^0.20.2
+
+  # Logging strutturato
+  logger: ^2.0.0
+
+  # Utilities: firstWhereOrNull, groupBy, etc.
+  collection: ^1.18.0
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Mock per test ViewModel e Repository
+  mockito: ^5.4.0
+
+  # Code generation: freezed DTO, json_serializable
+  build_runner: ^2.4.0
+  freezed: ^2.5.0
+  json_serializable: ^6.8.0
+
+  # Regole lint Flutter consigliate
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

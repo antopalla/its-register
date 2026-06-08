@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configurazione Logback per ITS Register.
+
+  In sviluppo (profilo default) i log escono in console con formato leggibile.
+  In produzione (profilo "prod") escono in JSON strutturato con correlationId,
+  pronto per essere ingerito da qualsiasi sistema di log aggregation.
+
+  Il correlationId viene iniettato nel MDC da CorrelationIdFilter su ogni request HTTP.
+-->
+<configuration>
+
+    <!-- ===== SVILUPPO: output console leggibile ===== -->
+    <springProfile name="default,dev">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <!-- Pattern compatto: timestamp | livello | correlationId | logger abbreviato | messaggio -->
+                <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) [%magenta(%X{correlationId:-no-corr-id})] %cyan(%-40.40logger{39}) : %msg%n</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+
+        <!-- Riduce il rumore di Hibernate in sviluppo -->
+        <logger name="org.hibernate.SQL" level="DEBUG"/>
+        <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE"/>
+    </springProfile>
+
+    <!-- ===== PRODUZIONE: JSON strutturato ===== -->
+    <springProfile name="prod">
+        <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="ch.qos.logback.classic.encoder.JsonEncoder">
+                <!-- Il correlationId dal MDC viene incluso automaticamente come campo JSON -->
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="JSON_CONSOLE"/>
+        </root>
+
+        <!-- In produzione Hibernate non logga le query -->
+        <logger name="org.hibernate.SQL" level="WARN"/>
+        <logger name="org.hibernate.type" level="WARN"/>
+    </springProfile>
+
+    <!-- Sempre: riduce il rumore di Spring al boot -->
+    <logger name="org.springframework.web.servlet.mvc.method.annotation" level="WARN"/>
+    <logger name="org.springframework.security" level="WARN"/>
+    <logger name="org.testcontainers" level="INFO"/>
+
+</configuration>

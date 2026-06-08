@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# github
+.github/
+
+# Docker Compose environment (secrets)
+.env
+
+# Dati persistenti Docker Compose (bind mount, radice progetto)
+.docker/
